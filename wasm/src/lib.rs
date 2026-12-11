@@ -400,12 +400,16 @@ fn parse_line(line: &str) -> Event<'_> {
         return Event::Area(id);
     }
 
-    if line.contains("Got Instance Details") {
+    let Some(msg) = game_message(line) else {
+        return Event::Nothing;
+    };
+
+    if msg.starts_with("Got Instance Details") {
         return Event::InstanceDetails;
     }
 
     // Current clients emit this after the area line when a load finishes.
-    if line.contains("[LOADING SCREEN]") {
+    if msg.starts_with("[LOADING SCREEN]") {
         return Event::LoadingScreen;
     }
 
@@ -416,12 +420,19 @@ fn parse_line(line: &str) -> Event<'_> {
     Event::Nothing
 }
 
-/// Matches `.*Generating level \d+ area "(.+)"` without pulling in a regex
-/// engine. The capture is the area ID between the quotes (e.g. `G1_town`),
-/// exactly what the original C# component feeds into its AreaId lookup.
+/// Text after the `[INFO Client 123] ` tag. Match events only at its start, so chat can't fake them.
+fn game_message(line: &str) -> Option<&str> {
+    let tag = line.find(" Client ")?;
+    let close = tag + line[tag..].find("] ")?;
+    Some(&line[close + 2..])
+}
+
+/// Matches `^<prefix> Generating level \d+ area "(.+)"` without pulling in a
+/// regex engine. The capture is the area ID between the quotes (e.g.
+/// `G1_town`), exactly what the original C# component feeds into its AreaId
+/// lookup.
 fn extract_area_id(line: &str) -> Option<&str> {
-    let idx = line.find("Generating level ")?;
-    let rest = &line[idx..];
+    let rest = game_message(line)?.strip_prefix("Generating level ")?;
 
     // `Generating level <N> area "<id>" with seed <...>` - the ID spans from
     // the first to the last quote of the remainder.
@@ -433,11 +444,16 @@ fn extract_area_id(line: &str) -> Option<&str> {
     Some(&rest[start..end])
 }
 
-/// Matches `.* is now level (\d+)$`.
+/// Matches `^<prefix> (: )?<name> is now level (\d+)$`; a `:` in the name part means chat.
 fn extract_level(line: &str) -> Option<u32> {
     const MARKER: &str = " is now level ";
-    let idx = line.rfind(MARKER)?;
-    let tail = line[idx + MARKER.len()..].trim_end();
+    let msg = game_message(line)?;
+    let msg = msg.strip_prefix(": ").unwrap_or(msg);
+    let idx = msg.rfind(MARKER)?;
+    if msg[..idx].contains(':') {
+        return None;
+    }
+    let tail = msg[idx + MARKER.len()..].trim_end();
     if tail.is_empty() || !tail.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
@@ -1304,6 +1320,24 @@ mod tests {
         assert_eq!(parse_line(INSTANCE_LINE), Event::InstanceDetails);
         assert_eq!(parse_line(LOADING_LINE), Event::LoadingScreen);
         assert_eq!(parse_line("chat: hi"), Event::Nothing);
+    }
+
+    #[test]
+    fn chat_messages_never_parse_as_game_events() {
+        // Chat lines share the game's prefix; their text must never trigger.
+        const P: &str = "2026/08/25 16:38:16 11979831 3ef231e0 [INFO Client 332] ";
+        for chat in ["@From Griefer: ", "@To Griefer: ", "#Griefer: ", "$Griefer: ", "%Griefer: ", "&Griefer: "] {
+            for fake in [
+                "Generating level 1 area \"G_Endgame_Town\" with seed 1",
+                ": CHaospracs (Warrior) is now level 99",
+                "CHaospracs is now level 99",
+                "Got Instance Details from login server",
+                "[LOADING SCREEN] (Clearfell Encampment) Duration = 2.06823 seconds",
+            ] {
+                let line = format!("{P}{chat}{fake}");
+                assert_eq!(parse_line(&line), Event::Nothing, "{line}");
+            }
+        }
     }
 
     // ---- Custom trigger parsing end-to-end on a hybrid fixture ------------
