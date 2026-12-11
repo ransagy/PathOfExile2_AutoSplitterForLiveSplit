@@ -55,14 +55,20 @@ mv LiveSplitOne ~/.local/bin/livesplit-one
 
 | File | Contents |
 |---|---|
-| `Campaign-100.lss` | all campaign areas (96 segments) |
-| `Campaign-AnyPercent.lss` | mandatory areas only (78 segments) |
+| `Campaign-100.lss` | all campaign areas (100 segments, Acts 1–6) |
+| `Campaign-AnyPercent.lss` | mandatory areas only (80 segments) |
 | `Levels-2-100.lss` | one segment per level, 2–100 |
+
+The 1.0 area table replaces the Early Access interludes with Acts 5–6. Use the
+templates above; a pre-1.0 file that still contains interlude segments will no
+longer line up with the zones the splitter tracks.
 
 Keep your *active* splits copy somewhere outside any git repository (e.g.
 `~/livesplit/`) so the timer saving over them never mixes your personal data
 (attempt history, log-file path) with the shipped templates. The templates are
-regenerated from upstream sources by [`splits/generate.py`](../splits/generate.py).
+regenerated from the port-local [`splits/areas.json`](../splits/areas.json)
+(ExileData 1.0 world areas plus the curated Acts 1–4 route) by
+[`splits/generate.py`](../splits/generate.py).
 
 ### 2. Load everything
 
@@ -86,8 +92,8 @@ Right-click → **Edit Auto Splitter Settings**:
 
 Pick the split mode that matches your splits file:
 
-- **Campaign (100%)** expects the full 96-area file.
-- **Campaign (Any%)** expects the 78 mandatory areas.
+- **Campaign (100%)** expects the full 100-area file.
+- **Campaign (Any%)** expects the 80 mandatory areas.
 - **Custom** fires on exactly the areas whose names appear as segments in the
   splits file you picked under *Splits file* — build any hybrid you like
   (drop optionals, add them back, one label per act boss: non-area labels are
@@ -252,7 +258,9 @@ Known quirks:
 - Cemetery of the Eternals timing is approximate in the stock campaign files
   (Lachlann revisit quirk, inherited from upstream). In Custom mode you can
   collapse the whole cemetery questline into a single segment instead.
-- No load-time removal yet (upstream TODO as well).
+- Remove load times pauses **Game Time** only; compare against Game Time to
+  see the effect. Real Time keeps running. The feature arms after the first
+  `[LOADING SCREEN]` line, so older logs without that line are untouched.
 
 ## Differences from the C# component
 
@@ -264,15 +272,15 @@ Known quirks:
   and that's your configuration.
 - **No Generate button**: generating a `.lss` requires run-write access the
   sandbox forbids. Stock files ship in [`splits/`](../splits/) instead, and
-  `generate.py` rebuilds them from upstream sources.
+  `generate.py` rebuilds them from the port-local `splits/areas.json`.
 - **Finisher**: campaign modes auto-end when The Ziggurat Refuge loads;
   Custom mode ends at the file's last segment; racers who stop after the
   final boss finish with one manual split.
 - **Split attribution (Exit vs Entry)**: the `Split attribution` setting is
   WASM-only - the C# component always attributes a segment to the zone you
   left (`Exit`).
-- Everything else matches upstream semantics: same Client.txt tailing, same
-  first-entry splits, same known limits (no load-time removal yet).
+- Everything else matches upstream semantics: same Client.txt tailing and
+  first-entry splits. Load removal is a WASM-only addition (Game Time only).
 
 ## Building from source
 
@@ -284,6 +292,21 @@ cargo build --release --target wasm32-wasip1
 
 The committed `poe2_autosplitter.wasm` is refreshed manually whenever the
 source changes (same approach as upstream committing its built DLL).
+
+### Area table
+
+[`splits/areas.json`](../splits/areas.json) is the port's campaign table:
+area IDs, display names, segment icons and Any% mandatory flags. The
+`AREAS` block in `src/lib.rs` and the `.lss` templates are both generated from
+it. After editing the JSON, run:
+
+```sh
+python3 ../splits/generate.py --write-wasm   # update src/lib.rs AREAS + .lss
+python3 ../splits/generate.py --check-wasm   # verify only, no writes
+```
+
+The default `generate.py` run also checks that the WASM table matches
+`areas.json` and refuses to write split files if it is stale.
 
 ### Testing
 
@@ -301,9 +324,13 @@ source changes (same approach as upstream committing its built DLL).
 
 ## Credits & license
 
-- Original C# component & campaign data:
+- Original C# component (reference implementation and Acts 1–4 route
+  curation):
   [SavageOranges/PathOfExile2_AutoSplitterForLiveSplit](https://github.com/SavageOranges/PathOfExile2_AutoSplitterForLiveSplit)
   © SavageOranges, MIT License.
+- 1.0 area data:
+  [ExileData](https://data.exiledata.dev) `poe2/1.0.0.1/world_areas.json`
+  (game data extracted from the client).
 - Built with [asr](https://github.com/LiveSplit/asr) /
   [livesplit-core](https://github.com/LiveSplit/livesplit-core).
 - This port: MIT License (see root LICENSE).

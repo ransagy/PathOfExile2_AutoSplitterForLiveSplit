@@ -1,30 +1,49 @@
 #!/usr/bin/env python3
-"""Generate .lss split files mirroring the C# component's "Generate" button.
+"""Generate the port's .lss split files and keep the WASM area table in sync.
 
-Pulls the campaign area table and its canonical generation order straight from
-the upstream C# sources (SavageOranges/PathOfExile2_AutoSplitterForLiveSplit),
-so re-running this after syncing the fork regenerates faithful splits:
+``splits/areas.json`` is the source of truth for the WASM port. It is derived
+from ExileData's PoE2 ``1.0.0.1`` ``world_areas.json``; the upstream C#
+component is used only as a curated reference for the Acts 1-4 route order and
+Any% flags. No C# source is fetched at generation time.
 
-  - Campaign-100.lss         every area, AddCampaignArea() order
+  - Campaign-100.lss         every area, areas.json order
   - Campaign-AnyPercent.lss  mandatory-only subset, same order
   - Levels-2-100.lss         "Level 2".."Level 100"
 
 Icons are embedded as base64 PNGs exactly like GenerateWithIcons=true does
-(mapping from Properties/Resources.resx).
+(mapping from Properties/Resources.resx). They are cached in ``.icon-cache/``;
+when a file is missing it is fetched from the upstream ``Resources/`` folder
+(assets only).
 
-Usage: python3 generate.py   (from this directory)
+Usage:
+  python3 generate.py                 regenerate the .lss files, after
+                                      checking wasm/src/lib.rs AREAS
+  python3 generate.py --write-wasm    rewrite the AREAS block from areas.json
+  python3 generate.py --check-wasm    check only (no files written)
 """
 
+from __future__ import annotations
+
+import argparse
 import base64
 import io
+import json
 import re
+import sys
 import urllib.request
 import xml.sax.saxutils as sax
 from pathlib import Path
 
-UPSTREAM = "https://raw.githubusercontent.com/SavageOranges/PathOfExile2_AutoSplitterForLiveSplit/main"
+ROOT = Path(__file__).resolve().parent.parent
+AREAS_JSON = Path(__file__).parent / "areas.json"
+WASM_LIB = ROOT / "wasm" / "src" / "lib.rs"
+
 GAME_NAME = "Path of Exile 2"
 LSS_VERSION = "1.7.0"
+UPSTREAM_RESOURCES = (
+    "https://raw.githubusercontent.com/SavageOranges/"
+    "PathOfExile2_AutoSplitterForLiveSplit/main/Resources"
+)
 
 # EnIconType -> resource name (from GetIconForType) -> PNG file (from resx)
 ICON_FILES = {
@@ -36,39 +55,52 @@ ICON_FILES = {
     "Level": "LevelUp.png",  # resource LevelUp_Icon
 }
 
-
-def fetch(path: str) -> str:
-    with urllib.request.urlopen(f"{UPSTREAM}/{path}") as r:
-        return r.read().decode("utf-8")
+AREAS_START = "static AREAS: &[Area] = areas! {"
 
 
-def parse_area_constants(areas_cs: str) -> dict[str, tuple[str, str, bool]]:
-    """constantName -> (AreaName, IconType, IsMandatory)"""
-    consts: dict[str, tuple[str, str, bool]] = {}
-    for m in re.finditer(
-        r"(\w+)\s*=\s*new CampaignAreaDto\s*\{(.*?)\n\s*\};", areas_cs, re.S
-    ):
-        cname, body = m.group(1), m.group(2)
-        area_id = re.search(r'AreaId\s*=\s*"([^"]+)"', body).group(1)
-        area_name = re.search(r'AreaName\s*=\s*"([^"]+)"', body).group(1)
-        icon_m = re.search(r"IconType\s*=\s*EnIconType\.(\w+)", body)
-        icon = icon_m.group(1) if icon_m else "Waypoint"  # C# default fallback
-        mandatory = bool(re.search(r"IsMandatory\s*=\s*true", body))
-        consts[cname] = (area_name, icon, mandatory)
-        assert area_id, cname
-    return consts
+class Area:
+    __slots__ = ("id", "name", "icon", "mandatory", "act")
+
+    def __init__(self, record: dict) -> None:
+        self.id = record["id"]
+        self.name = record["name"]
+        self.icon = record["icon"]
+        self.mandatory = bool(record["mandatory"])
+        self.act = record.get("act")
 
 
-def parse_generation_order(campaign_area_cs: str) -> list[str]:
-    return re.findall(r"AddCampaignArea\(CampaignAreas\.(\w+)\)", campaign_area_cs)
+def load_areas() -> list[Area]:
+    data = json.loads(AREAS_JSON.read_text(encoding="utf-8"))
+    records = data.get("areas")
+    if not isinstance(records, list) or not records:
+        raise SystemExit(f"{AREAS_JSON}: no areas")
+
+    areas = [Area(r) for r in records]
+    ids = [a.id for a in areas]
+    names = [a.name for a in areas]
+    if len(set(ids)) != len(ids):
+        dupes = sorted({i for i in ids if ids.count(i) > 1})
+        raise SystemExit(f"{AREAS_JSON}: duplicate area ids: {dupes}")
+    if len(set(names)) != len(names):
+        dupes = sorted({n for n in names if names.count(n) > 1})
+        raise SystemExit(f"{AREAS_JSON}: duplicate area names: {dupes}")
+    for a in areas:
+        if a.icon not in ICON_FILES:
+            raise SystemExit(f"{AREAS_JSON}: {a.id}: unknown icon {a.icon!r}")
+    return areas
 
 
-def load_icon_b64(png_name: str) -> str:
+def icon_b64(png_name: str) -> str:
     cache = Path(__file__).parent / ".icon-cache"
     cache.mkdir(exist_ok=True)
     f = cache / png_name
     if not f.exists():
-        data = urllib.request.urlopen(f"{UPSTREAM}/Resources/{png_name}").read()
+        try:
+            data = urllib.request.urlopen(f"{UPSTREAM_RESOURCES}/{png_name}").read()
+        except Exception as exc:  # noqa: BLE001 - surfaced to the user
+            raise SystemExit(
+                f"missing {f} and could not fetch it from {UPSTREAM_RESOURCES}: {exc}"
+            ) from exc
         f.write_bytes(data)
     return base64.b64encode(f.read_bytes()).decode("ascii")
 
@@ -110,45 +142,132 @@ def write_lss(
     print(f"wrote {path} ({len(segments)} segments)")
 
 
+def wasm_body(areas: list[Area]) -> str:
+    """Render the inside of the ``areas! { ... }`` macro."""
+    lines: list[str] = []
+    act_titles = {
+        1: "Act 1",
+        2: "Act 2",
+        3: "Act 3",
+        4: "Act 4",
+        5: "Act 5",
+        6: "Act 6",
+        10: "Endgame",
+    }
+    current_act = None
+    for a in areas:
+        if a.act != current_act:
+            if lines:
+                lines.append("")
+            lines.append(f"    // {act_titles.get(a.act, f'Act {a.act}')}")
+            current_act = a.act
+        mandatory = "true" if a.mandatory else "false"
+        lines.append(f'    "{a.id}", "{a.name}", {mandatory};')
+    return "\n".join(lines)
+
+
+def generated_block(areas: list[Area]) -> str:
+    return f"{AREAS_START}\n{wasm_body(areas)}\n}};"
+
+
+def parse_wasm_areas(source: str) -> list[tuple[str, str, bool]]:
+    start = source.find(AREAS_START)
+    if start < 0:
+        raise SystemExit(f"{WASM_LIB}: could not find the AREAS block")
+    end = source.find("\n};", start)
+    if end < 0:
+        raise SystemExit(f"{WASM_LIB}: could not find the end of the AREAS block")
+    block = source[start:end]
+    found = re.findall(
+        r'"([^"]+)",\s*"([^"]+)",\s*(true|false)\s*;', block
+    )
+    if not found:
+        raise SystemExit(f"{WASM_LIB}: no areas found in the AREAS block")
+    return [(i, n, m == "true") for i, n, m in found]
+
+
+def check_wasm(areas: list[Area]) -> bool:
+    source = WASM_LIB.read_text(encoding="utf-8")
+    actual = parse_wasm_areas(source)
+    expected = [(a.id, a.name, a.mandatory) for a in areas]
+    if actual == expected:
+        print(f"wasm AREAS matches {AREAS_JSON.name} ({len(expected)} areas)")
+        return True
+
+    print(f"wasm AREAS does NOT match {AREAS_JSON.name}:", file=sys.stderr)
+    for n, (want, got) in enumerate(zip(expected, actual), start=1):
+        if want != got:
+            print(f"  #{n}: areas.json={want!r}  lib.rs={got!r}", file=sys.stderr)
+    if len(expected) != len(actual):
+        print(
+            f"  length: areas.json={len(expected)}  lib.rs={len(actual)}",
+            file=sys.stderr,
+        )
+    print(
+        "  run `python3 splits/generate.py --write-wasm` to regenerate the table",
+        file=sys.stderr,
+    )
+    return False
+
+
+def write_wasm(areas: list[Area]) -> None:
+    source = WASM_LIB.read_text(encoding="utf-8")
+    start = source.find(AREAS_START)
+    if start < 0:
+        raise SystemExit(f"{WASM_LIB}: could not find the AREAS block")
+    end = source.find("\n};", start)
+    if end < 0:
+        raise SystemExit(f"{WASM_LIB}: could not find the end of the AREAS block")
+    end += len("\n};")
+    new_source = source[:start] + generated_block(areas) + source[end:]
+    if new_source == source:
+        print(f"wasm AREAS already up to date ({len(areas)} areas)")
+        return
+    WASM_LIB.write_text(new_source, encoding="utf-8")
+    print(f"wrote {WASM_LIB} AREAS block ({len(areas)} areas)")
+
+
 def main() -> None:
-    areas_cs = fetch("Component/Constants/CampaignAreas.cs")
-    order_cs = fetch("Component/Timer/CampaignArea.cs")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check-wasm",
+        action="store_true",
+        help="only check that wasm/src/lib.rs AREAS matches areas.json",
+    )
+    parser.add_argument(
+        "--write-wasm",
+        action="store_true",
+        help="rewrite the wasm/src/lib.rs AREAS block from areas.json",
+    )
+    parser.add_argument(
+        "--skip-wasm-check",
+        action="store_true",
+        help="write .lss files even if the WASM table is out of date",
+    )
+    args = parser.parse_args()
 
-    consts = parse_area_constants(areas_cs)
-    order = parse_generation_order(order_cs)
-    missing = [c for c in order if c not in consts]
-    if missing:
-        raise SystemExit(f"constants referenced but not defined: {missing}")
+    areas = load_areas()
+    if args.write_wasm:
+        write_wasm(areas)
+    if args.check_wasm:
+        raise SystemExit(0 if check_wasm(areas) else 1)
+    if not args.skip_wasm_check and not check_wasm(areas):
+        raise SystemExit(1)
 
-    full = [consts[c] for c in order]
-    any_percent = [a for a in full if a[2]]
-    levels = [(f"Level {i}", "Level", False) for i in range(2, 101)]
+    full = [(a.name, a.icon) for a in areas]
+    any_percent = [(a.name, a.icon) for a in areas if a.mandatory]
+    levels = [(f"Level {i}", "Level") for i in range(2, 101)]
 
-    needed_icons = {icon for _, icon, _ in full + levels}
-    icons = {k: load_icon_b64(ICON_FILES[k]) for k in sorted(needed_icons)}
+    needed_icons = {icon for _, icon in full + any_percent + levels}
+    icons = {k: icon_b64(ICON_FILES[k]) for k in sorted(needed_icons)}
 
     out_dir = Path(__file__).parent
-
-    def seg(name: str, icon: str) -> tuple[str, str]:
-        return name, icon
-
-    write_lss(
-        out_dir / "Campaign-100.lss",
-        "Campaign (100%)",
-        [seg(n, i) for n, i, _ in full],
-        icons,
-    )
-    write_lss(
-        out_dir / "Campaign-AnyPercent.lss",
-        "Campaign (Any%)",
-        [seg(n, i) for n, i, _ in any_percent],
-        icons,
-    )
-    write_lss(
-        out_dir / "Levels-2-100.lss",
-        "Level",
-        [seg(n, i) for n, i, _ in levels],
-        icons,
+    write_lss(out_dir / "Campaign-100.lss", "Campaign (100%)", full, icons)
+    write_lss(out_dir / "Campaign-AnyPercent.lss", "Campaign (Any%)", any_percent, icons)
+    write_lss(out_dir / "Levels-2-100.lss", "Level", levels, icons)
+    print(
+        f"areas: {len(full)} total, {len(any_percent)} mandatory, "
+        f"{len(full) - len(any_percent)} optional"
     )
 
 

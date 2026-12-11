@@ -8,6 +8,11 @@
 //! game's `Client.txt` log file instead of attaching to the process, so it also
 //! works on Linux/macOS where the game runs through Proton/Wine.
 //!
+//! The area table targets Path of Exile 2 1.0 (Acts 1-6 and the endgame town;
+//! the Early Access interludes are gone). It is generated from the port-local
+//! `splits/areas.json`, which uses ExileData 1.0.0.1 world-area data; the C#
+//! component is the reference implementation for the route/mandatory curation.
+//!
 //! Splitting behaviour mirrors the original component:
 //! - **Campaign (100%)**: split on first entry of every campaign area.
 //! - **Campaign (Any%)**: split on first entry of mandatory areas only
@@ -32,7 +37,7 @@ use asr::{
 asr::async_main!(stable);
 
 // ---------------------------------------------------------------------------
-// Campaign data (ported from Component/Constants/CampaignAreas.cs)
+// Campaign data (source: splits/areas.json, PoE2 1.0; see splits/generate.py)
 // ---------------------------------------------------------------------------
 
 const START_AREA_ID: &str = "G1_1";
@@ -69,21 +74,22 @@ static AREAS: &[Area] = areas! {
     "G1_5", "The Red Vale", true;
     "G1_6", "The Grim Tangle", true;
     "G1_7", "Cemetery of the Eternals", true;
-    "G1_8", "Mausoleum of the Praetor", true;
     "G1_9", "Tomb of the Consort", true;
+    "G1_8", "Mausoleum of the Praetor", true;
     "G1_11", "Hunting Grounds", true;
-    "G1_12", "Freythorn", false;
     "G1_13_1", "Ogham Farmlands", true;
     "G1_13_2", "Ogham Village", true;
     "G1_14", "The Manor Ramparts", true;
     "G1_15", "Ogham Manor", true;
+    "G1_12", "Freythorn", false;
+
     // Act 2
     "G2_1", "Vastiri Outskirts", true;
     "G2_town", "The Ardura Caravan", true;
+    "G2_3a", "The Halani Gates (blocked)", true;
     "G2_10_1", "Mawdun Quarry", true;
     "G2_10_2", "Mawdun Mine", true;
     "G2_2", "Traitor's Passage", true;
-    "G2_3a", "The Halani Gates (blocked)", true;
     "G2_3", "The Halani Gates", true;
     "G2_4_1", "Keth", true;
     "G2_4_2", "The Lost City", true;
@@ -97,8 +103,9 @@ static AREAS: &[Area] = areas! {
     "G2_8", "Deshar", true;
     "G2_9_1", "Path of Mourning", true;
     "G2_9_2", "The Spires of Deshar", true;
-    "G2_12", "Dreadnought", true;
     "G2_13", "Trial of the Sekhemas", false;
+    "G2_12", "Dreadnought", true;
+
     // Act 3
     "G3_1", "Sandswept Marsh", true;
     "G3_town", "Ziggurat Encampment", true;
@@ -114,10 +121,11 @@ static AREAS: &[Area] = areas! {
     "G3_9", "The Molten Vault", false;
     "G3_11", "Apex of Filth", true;
     "G3_12", "Temple of Kopec", true;
+    "G3_10_Airlock", "The Temple of Chaos", false;
     "G3_14", "Utzaal", true;
     "G3_16", "Aggorat", true;
     "G3_17", "The Black Chambers", true;
-    "G3_10_Airlock", "The Temple of Chaos", false;
+
     // Act 4
     "G4_town", "Kingsmarch", true;
     "G4_1_1", "Isle of Kin", true;
@@ -132,36 +140,42 @@ static AREAS: &[Area] = areas! {
     "G4_3_1", "Whakapanu Island", false;
     "G4_3_2", "Singing Caverns", false;
     "G4_7", "Shrike Island", true;
+    "G4_13", "Plunder's Point", false;
     "G4_8b", "Arastas", true;
     "G4_10", "The Excavation", true;
     "G4_11_1b", "Ngakanu", true;
     "G4_11_2", "Heart of the Tribe", true;
-    "G4_13", "Plunder's Point", false;
-    // Interlude 1
-    "P1_Town", "The Refuge", true;
-    "P1_1", "Scorched Farmlands", true;
-    "P1_2", "Stones of Serle", true;
-    "P1_3", "The Blackwood", true;
-    "P1_4", "Holten", true;
-    "P1_5", "Wolvenhold", true;
-    "P1_6", "Holten Estate", true;
-    // Interlude 2
-    "P2_Town", "The Khari Bazaar", true;
-    "P2_1", "The Khari Crossing", true;
-    "P2_2", "Pools of Khatal", true;
-    "P2_3", "Sel Khari Sanctuary", true;
-    "P2_5", "The Galai Gates", true;
-    "P2_6", "Qimah", true;
-    "P2_7", "Qimah Reservoir", true;
-    // Interlude 3
-    "P3_Town", "The Glade", true;
-    "P3_1", "Ashen Forest", true;
-    "P3_2", "Kriar Village", true;
-    "P3_3", "Glacial Tarn", true;
-    "P3_4", "Howling Caves", false;
-    "P3_5", "Kriar Peaks", true;
-    "P3_6", "Etched Ravine", true;
-    "P3_7", "The Cuachic Vault", true;
+
+    // Act 5
+    "G5_1", "Oriath Harbour", true;
+    "G5_town", "The Hideaway", true;
+    "G5_2", "Slums of Theopolis", true;
+    "G5_3_1", "The Cisterns", true;
+    "G5_5", "Plaza of Patrons", true;
+    "G5_6", "The Grand Arena", false;
+    "G5_7", "Eternal Pantheon", true;
+    "G5_8_1", "The Hallowed Tombs", true;
+    "G5_8_2", "Blighted Crypt", false;
+    "G5_9", "Gardens of Cecilia", true;
+    "G5_10", "Fallen Estates", true;
+    "G5_11", "Estate of the High Templar", true;
+    "G5_12", "The Undercroft", true;
+    "G5_4", "Den of Pleasure", false;
+    "G5_13", "Cradle of the Nine", true;
+    "G5_14", "The Procession Hall", true;
+    "G5_15", "Noble Terraces", true;
+    "G5_16", "Square of the Saviour", true;
+
+    // Act 6
+    "G6_town", "All That Remains", true;
+    "G6_1", "Corrupted Expanse", true;
+    "G6_2", "Asala's Dream", true;
+    "G6_3", "Doryani's Dream", true;
+    "G6_4", "Tavakai's Dream", true;
+    "G6_5", "Oriana's Dream", true;
+    "G6_6_1", "Domain of the Beast", true;
+    "G6_6_2", "Nexus of Nightmare", true;
+
     // Endgame
     "G_Endgame_Town", "The Ziggurat Refuge", true;
 };
@@ -1537,8 +1551,8 @@ mod tests {
             calls.extend(sc.area(area.id));
         }
         // start area suppressed, every other tracked area splits once,
-        // the finish entry adds the Exit-only extra: 95 + 1 = 96
-        assert_eq!(calls, vec![Call::Split; 96]);
+        // the finish entry adds the Exit-only extra: 99 + 1 = 100
+        assert_eq!(calls, vec![Call::Split; 100]);
     }
 
     #[test]
@@ -1552,7 +1566,7 @@ mod tests {
         }
         // start suppressed; only mandatory areas split; finish entry adds the
         // Exit-only extra (recorded from current code)
-        assert_eq!(calls, vec![Call::Split; 78]);
+        assert_eq!(calls, vec![Call::Split; 80]);
     }
 
     #[test]
@@ -1689,9 +1703,9 @@ mod tests {
         for area in AREAS {
             calls.extend(sc.area(area.id));
         }
-        // hook + 95 non-start entries = 96 = Exit's count (its extra finish
+        // hook + 99 non-start entries = 100 = Exit's count (its extra finish
         // split replaced by the hook): N segments -> N auto splits.
-        assert_eq!(calls, vec![Call::Split; 96]);
+        assert_eq!(calls, vec![Call::Split; 100]);
     }
 
     #[test]

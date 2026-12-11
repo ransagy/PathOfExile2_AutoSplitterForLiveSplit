@@ -1,0 +1,706 @@
+{
+  "source": "Port-local campaign table for PoE2 1.0. IDs/acts/waypoints from ExileData poe2 1.0.0.1 world_areas.json; display names match the shipped segment labels (G2_3a keeps the component's '(blocked)' suffix); Acts 1-4 route order and Any% flags follow the upstream C# component as a curated reference.",
+  "game_version": "1.0.0.1",
+  "areas": [
+    {
+      "id": "G1_1",
+      "name": "The Riverbank",
+      "icon": "NoWaypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_town",
+      "name": "Clearfell Encampment",
+      "icon": "Town",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_2",
+      "name": "Clearfell",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_3",
+      "name": "Mud Burrow",
+      "icon": "InteriorNoWaypoint",
+      "mandatory": false,
+      "act": 1
+    },
+    {
+      "id": "G1_4",
+      "name": "The Grelwood",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_5",
+      "name": "The Red Vale",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_6",
+      "name": "The Grim Tangle",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_7",
+      "name": "Cemetery of the Eternals",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_9",
+      "name": "Tomb of the Consort",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_8",
+      "name": "Mausoleum of the Praetor",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_11",
+      "name": "Hunting Grounds",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_13_1",
+      "name": "Ogham Farmlands",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_13_2",
+      "name": "Ogham Village",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_14",
+      "name": "The Manor Ramparts",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_15",
+      "name": "Ogham Manor",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 1
+    },
+    {
+      "id": "G1_12",
+      "name": "Freythorn",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 1
+    },
+    {
+      "id": "G2_1",
+      "name": "Vastiri Outskirts",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_town",
+      "name": "The Ardura Caravan",
+      "icon": "Town",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_3a",
+      "name": "The Halani Gates (blocked)",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_10_1",
+      "name": "Mawdun Quarry",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_10_2",
+      "name": "Mawdun Mine",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_2",
+      "name": "Traitor's Passage",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_3",
+      "name": "The Halani Gates",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_4_1",
+      "name": "Keth",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_4_2",
+      "name": "The Lost City",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_4_3",
+      "name": "Buried Shrines",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_5_1",
+      "name": "Mastodon Badlands",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "Abyss_Intro",
+      "name": "Lightless Passage",
+      "icon": "InteriorWaypoint",
+      "mandatory": false,
+      "act": 2
+    },
+    {
+      "id": "Abyss_Hub",
+      "name": "The Well of Souls",
+      "icon": "InteriorWaypoint",
+      "mandatory": false,
+      "act": 2
+    },
+    {
+      "id": "G2_5_2",
+      "name": "The Bone Pits",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_6",
+      "name": "Valley of the Titans",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_7",
+      "name": "The Titan Grotto",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_8",
+      "name": "Deshar",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_9_1",
+      "name": "Path of Mourning",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_9_2",
+      "name": "The Spires of Deshar",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G2_13",
+      "name": "Trial of the Sekhemas",
+      "icon": "InteriorWaypoint",
+      "mandatory": false,
+      "act": 2
+    },
+    {
+      "id": "G2_12",
+      "name": "Dreadnought",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 2
+    },
+    {
+      "id": "G3_1",
+      "name": "Sandswept Marsh",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_town",
+      "name": "Ziggurat Encampment",
+      "icon": "Town",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_3",
+      "name": "Jungle Ruins",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_4",
+      "name": "The Venom Crypts",
+      "icon": "InteriorNoWaypoint",
+      "mandatory": false,
+      "act": 3
+    },
+    {
+      "id": "G3_2_1",
+      "name": "Infested Barrens",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_7",
+      "name": "The Azak Bog",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 3
+    },
+    {
+      "id": "G3_5",
+      "name": "Chimeral Wetlands",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_6_1",
+      "name": "Jiquani's Machinarium",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_6_2",
+      "name": "Jiquani's Sanctum",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_2_2",
+      "name": "The Matlan Waterways",
+      "icon": "NoWaypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_8",
+      "name": "The Drowned City",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_9",
+      "name": "The Molten Vault",
+      "icon": "InteriorWaypoint",
+      "mandatory": false,
+      "act": 3
+    },
+    {
+      "id": "G3_11",
+      "name": "Apex of Filth",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_12",
+      "name": "Temple of Kopec",
+      "icon": "InteriorNoWaypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_10_Airlock",
+      "name": "The Temple of Chaos",
+      "icon": "InteriorWaypoint",
+      "mandatory": false,
+      "act": 3
+    },
+    {
+      "id": "G3_14",
+      "name": "Utzaal",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_16",
+      "name": "Aggorat",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G3_17",
+      "name": "The Black Chambers",
+      "icon": "InteriorWaypoint",
+      "mandatory": true,
+      "act": 3
+    },
+    {
+      "id": "G4_town",
+      "name": "Kingsmarch",
+      "icon": "Town",
+      "mandatory": true,
+      "act": 4
+    },
+    {
+      "id": "G4_1_1",
+      "name": "Isle of Kin",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 4
+    },
+    {
+      "id": "G4_1_2",
+      "name": "Volcanic Warrens",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 4
+    },
+    {
+      "id": "G4_4_1",
+      "name": "Eye of Hinekora",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 4
+    },
+    {
+      "id": "G4_4_2",
+      "name": "Halls of the Dead",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 4
+    },
+    {
+      "id": "G4_4_3",
+      "name": "Trial of the Ancestors",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 4
+    },
+    {
+      "id": "G4_2_1",
+      "name": "Kedge Bay",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 4
+    },
+    {
+      "id": "G4_2_2",
+      "name": "Journey's End",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 4
+    },
+    {
+      "id": "G4_5_1",
+      "name": "Abandoned Prison",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 4
+    },
+    {
+      "id": "G4_5_2",
+      "name": "Solitary Confinement",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 4
+    },
+    {
+      "id": "G4_3_1",
+      "name": "Whakapanu Island",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 4
+    },
+    {
+      "id": "G4_3_2",
+      "name": "Singing Caverns",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 4
+    },
+    {
+      "id": "G4_7",
+      "name": "Shrike Island",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 4
+    },
+    {
+      "id": "G4_13",
+      "name": "Plunder's Point",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 4
+    },
+    {
+      "id": "G4_8b",
+      "name": "Arastas",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 4
+    },
+    {
+      "id": "G4_10",
+      "name": "The Excavation",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 4
+    },
+    {
+      "id": "G4_11_1b",
+      "name": "Ngakanu",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 4
+    },
+    {
+      "id": "G4_11_2",
+      "name": "Heart of the Tribe",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 4
+    },
+    {
+      "id": "G5_1",
+      "name": "Oriath Harbour",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_town",
+      "name": "The Hideaway",
+      "icon": "Town",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_2",
+      "name": "Slums of Theopolis",
+      "icon": "NoWaypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_3_1",
+      "name": "The Cisterns",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_5",
+      "name": "Plaza of Patrons",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_6",
+      "name": "The Grand Arena",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 5
+    },
+    {
+      "id": "G5_7",
+      "name": "Eternal Pantheon",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_8_1",
+      "name": "The Hallowed Tombs",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_8_2",
+      "name": "Blighted Crypt",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 5
+    },
+    {
+      "id": "G5_9",
+      "name": "Gardens of Cecilia",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_10",
+      "name": "Fallen Estates",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_11",
+      "name": "Estate of the High Templar",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_12",
+      "name": "The Undercroft",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_4",
+      "name": "Den of Pleasure",
+      "icon": "Waypoint",
+      "mandatory": false,
+      "act": 5
+    },
+    {
+      "id": "G5_13",
+      "name": "Cradle of the Nine",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_14",
+      "name": "The Procession Hall",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_15",
+      "name": "Noble Terraces",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G5_16",
+      "name": "Square of the Saviour",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 5
+    },
+    {
+      "id": "G6_town",
+      "name": "All That Remains",
+      "icon": "Town",
+      "mandatory": true,
+      "act": 6
+    },
+    {
+      "id": "G6_1",
+      "name": "Corrupted Expanse",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 6
+    },
+    {
+      "id": "G6_2",
+      "name": "Asala's Dream",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 6
+    },
+    {
+      "id": "G6_3",
+      "name": "Doryani's Dream",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 6
+    },
+    {
+      "id": "G6_4",
+      "name": "Tavakai's Dream",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 6
+    },
+    {
+      "id": "G6_5",
+      "name": "Oriana's Dream",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 6
+    },
+    {
+      "id": "G6_6_1",
+      "name": "Domain of the Beast",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 6
+    },
+    {
+      "id": "G6_6_2",
+      "name": "Nexus of Nightmare",
+      "icon": "Waypoint",
+      "mandatory": true,
+      "act": 6
+    },
+    {
+      "id": "G_Endgame_Town",
+      "name": "The Ziggurat Refuge",
+      "icon": "Town",
+      "mandatory": true,
+      "act": 10
+    }
+  ]
+}
